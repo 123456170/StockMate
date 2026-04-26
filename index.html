@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StockMate Web</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <h1>StockMate</h1>
+        <p>Small Business Inventory Manager</p>
+      </div>
+      <button id="seedDataBtn" class="ghost-btn">Load Sample Data</button>
+    </header>
+
+    <main class="content">
+      <section id="view-dashboard" class="view active">
+        <h2>Dashboard</h2>
+        <div class="cards-grid">
+          <article class="stat-card card-a reveal">
+            <h3>Total Products</h3>
+            <p id="dashboardTotalProducts">0</p>
+          </article>
+          <article class="stat-card card-b reveal">
+            <h3>Low Stock Items</h3>
+            <p id="dashboardLowStock">0</p>
+          </article>
+          <article class="stat-card card-c reveal">
+            <h3>Total Sales Today</h3>
+            <p id="dashboardSalesToday">0</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="view-inventory" class="view">
+        <div class="section-head">
+          <h2>Inventory</h2>
+          <button id="openProductModalBtn" class="primary-btn">+ Add Product</button>
+        </div>
+        <div id="inventoryList" class="stack-list"></div>
+      </section>
+
+      <section id="view-sales" class="view">
+        <h2>Sales</h2>
+        <form id="saleForm" class="card-panel">
+          <div class="form-row">
+            <label for="saleProduct">Product</label>
+            <select id="saleProduct" required></select>
+          </div>
+          <div class="form-row">
+            <label for="saleQuantity">Quantity Sold</label>
+            <input id="saleQuantity" type="number" min="1" required />
+          </div>
+          <div class="form-row">
+            <label for="saleDate">Date</label>
+            <input id="saleDate" type="date" required />
+          </div>
+          <button type="submit" class="primary-btn">Record Sale</button>
+        </form>
+
+        <h3 class="subhead">Today Sales</h3>
+        <div id="salesList" class="stack-list"></div>
+      </section>
+
+      <section id="view-reports" class="view">
+        <h2>Reports</h2>
+        <div class="cards-grid report-grid">
+          <article class="metric-box">
+            <h3>Total Stock Value</h3>
+            <p id="reportStockValue">Rs 0.00</p>
+          </article>
+          <article class="metric-box">
+            <h3>Total Sales Count</h3>
+            <p id="reportSalesCount">0</p>
+          </article>
+        </div>
+
+        <h3 class="subhead">Low Stock Items Needing Reorder</h3>
+        <div id="reportLowStockList" class="stack-list"></div>
+      </section>
+
+      <section id="view-settings" class="view">
+        <h2>Settings</h2>
+        <div class="card-panel">
+          <p>Data is stored locally in your browser with LocalStorage.</p>
+          <div class="settings-actions">
+            <button id="exportDataBtn" class="ghost-btn" type="button">Export Data JSON</button>
+            <label class="file-upload">
+              Import Data JSON
+              <input id="importDataInput" type="file" accept="application/json" />
+            </label>
+            <button id="clearDataBtn" class="danger-btn" type="button">Clear All Data</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+      <button class="nav-btn" data-view="inventory">Inventory</button>
+      <button class="nav-btn" data-view="sales">Sales</button>
+      <button class="nav-btn" data-view="reports">Reports</button>
+      <button class="nav-btn" data-view="settings">Settings</button>
+    </nav>
+  </div>
+
+  <dialog id="productModal" class="modal">
+    <form id="productForm" method="dialog" class="modal-content">
+      <h3 id="productModalTitle">Add Product</h3>
+      <input type="hidden" id="productId" />
+
+      <div class="form-row">
+        <label for="productName">Product Name</label>
+        <input id="productName" type="text" required />
+      </div>
+
+      <div class="form-row">
+        <label for="productCategory">Category</label>
+        <select id="productCategory" required>
+          <option>Electronics</option>
+          <option>Clothing</option>
+          <option>Food and Beverages</option>
+          <option>Stationery</option>
+          <option>Hardware</option>
+          <option>Medicine</option>
+          <option>Cosmetics</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <label for="productQuantity">Quantity</label>
+        <input id="productQuantity" type="number" min="0" required />
+      </div>
+
+      <div class="form-row">
+        <label for="productPrice">Price</label>
+        <input id="productPrice" type="number" min="0" step="0.01" required />
+      </div>
+
+      <div class="form-row">
+        <label for="productThreshold">Low Stock Threshold</label>
+        <input id="productThreshold" type="number" min="0" required />
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="cancelProductModal" class="ghost-btn">Cancel</button>
+        <button type="submit" id="saveProductBtn" class="primary-btn">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="stockModal" class="modal">
+    <form id="stockForm" method="dialog" class="modal-content">
+      <h3>Add Stock</h3>
+      <input type="hidden" id="stockProductId" />
+      <div class="form-row">
+        <label for="stockAmount">Units to Add</label>
+        <input id="stockAmount" type="number" min="1" required />
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="cancelStockModal" class="ghost-btn">Cancel</button>
+        <button type="submit" class="primary-btn">Add</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="detailModal" class="modal">
+    <div class="modal-content">
+      <h3>Product Detail</h3>
+      <p id="detailName" class="detail-title"></p>
+      <p id="detailCategory" class="item-meta"></p>
+      <p id="detailQuantity" class="item-meta"></p>
+      <p id="detailPrice" class="item-meta"></p>
+      <p id="detailThreshold" class="item-meta"></p>
+      <div class="modal-actions">
+        <button type="button" id="detailEditBtn" class="ghost-btn">Edit</button>
+        <button type="button" id="detailAddStockBtn" class="ghost-btn">Add Stock</button>
+        <button type="button" id="detailDeleteBtn" class="danger-btn">Delete</button>
+        <button type="button" id="closeDetailModal" class="primary-btn">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
